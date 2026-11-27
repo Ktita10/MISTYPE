@@ -26,7 +26,7 @@ const trackClass =
   direction === 'left' ? 'marquee-track-left' : 'marquee-track-right';
 ---
 
-<div class="w-full overflow-hidden select-none" aria-hidden="true">
+<div class="w-full overflow-x-clip py-1.5 select-none md:py-2" aria-hidden="true">
   <div class:list={['flex w-max items-center whitespace-nowrap will-change-transform', trackClass]}>
     {
       [0, 1].map(() => (
@@ -34,7 +34,7 @@ const trackClass =
           {sequence.map((itemTone) => (
             <span
               class:list={[
-                'font-brand text-[clamp(3.25rem,7.2vw,6.4rem)] leading-[1.12] tracking-tight',
+                'font-brand text-[clamp(2.9rem,7vw,6.2rem)] leading-[1.22] tracking-tight',
                 itemTone === 'dark'
                   ? 'text-text-charcoal'
                   : 'text-brand-white [-webkit-text-stroke:1.5px_var(--color-charcoal)]',

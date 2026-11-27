@@ -6,9 +6,9 @@ import aboutLoop from '@/assets/figma/about-loop.svg';
 <section
   id="about"
   aria-labelledby="about-heading"
-  class="relative flex min-h-[820px] flex-col justify-between overflow-hidden bg-bg-dark pt-24 pb-32 text-text-inverse md:min-h-[1000px] md:pt-28 md:pb-40 lg:min-h-[1080px]"
+  class="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-bg-dark pt-24 pb-24 text-text-inverse md:pt-28 md:pb-28"
 >
-  <div class="pointer-events-none absolute right-0 top-4 z-20 w-52 opacity-95 md:w-[460px] lg:w-[520px]">
+  <div class="pointer-events-none absolute right-0 top-4 z-20 w-52 opacity-95 md:w-[440px] lg:w-[500px]">
     <Image
       src={aboutLoop}
       alt=""
@@ -17,22 +17,22 @@ import aboutLoop from '@/assets/figma/about-loop.svg';
     />
   </div>
 
-  <div class="relative z-20 mx-auto flex w-full max-w-[var(--container-max)] flex-1 flex-col justify-between px-6 md:px-16">
+  <div class="relative z-20 flex w-full flex-1 flex-col justify-between px-6 md:px-10 lg:px-14">
     <h2
       id="about-heading"
       data-reveal
-      class="max-w-[920px] font-heading text-[clamp(2.4rem,5.4vw,5rem)] leading-[1.12] tracking-normal uppercase"
+      class="max-w-[1060px] font-heading text-[clamp(2.65rem,6.4vw,6.25rem)] leading-[1.08] tracking-normal uppercase"
     >
       WE BUILD <br />
       WHAT MOVES <br />
       YOU <span class="text-brand-lime">FORWARD</span>.
     </h2>
 
-    <!-- Positioned on the right half (left: 50% in Figma, width: 722px) with generous vertical gap -->
-    <div class="mt-32 pb-8 md:mt-44 md:ml-[46%] lg:ml-[48%]">
+    <!-- Positioned clearly to the right of the 3D sphere so text never overlaps it -->
+    <div class="mt-16 pb-36 sm:pb-40 md:mt-28 md:ml-[54%] md:pb-10 lg:ml-[55%]">
       <p
         data-reveal
-        class="max-w-[660px] text-left font-body text-xl leading-[1.38] font-normal text-text-inverse md:text-[clamp(1.45rem,2.15vw,2rem)]"
+        class="max-w-[740px] text-left font-body text-xl leading-[1.35] font-normal text-text-inverse md:text-[clamp(1.45rem,2.25vw,2.2rem)]"
       >
         Combinamos creatividad e ingeniería para construir experiencias digitales que no solo se ven
         bien, sino que funcionan, resuelven problemas y generan valor

@@ -1,35 +1,40 @@
 ---
+import BrushStroke from '@/components/ui/BrushStroke.astro';
 ---
 
 <section
   id="manifesto"
   aria-labelledby="manifesto-heading"
-  class="relative flex min-h-[800px] flex-col justify-between overflow-hidden bg-bg-light py-24 text-text-primary md:min-h-[1000px] md:py-32 lg:min-h-[1080px]"
+  class="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-bg-light pt-20 pb-10 text-text-primary md:pt-28 md:pb-14"
 >
-  <div class="h-8 md:h-12" aria-hidden="true" />
+  <div class="h-4 md:h-8" aria-hidden="true" />
 
-  <div class="relative z-20 my-auto mx-auto w-full max-w-[var(--container-max)] px-4 text-center">
+  <div class="relative z-20 my-auto w-full px-4 text-center">
     <h2
       id="manifesto-heading"
       data-reveal
-      class="font-brand text-[clamp(2rem,7.2vw,6.875rem)] leading-[1.2] tracking-[0.02em]"
+      class="font-brand text-[clamp(1.35rem,6.5vw,6.75rem)] leading-[1.18] tracking-[0.01em] whitespace-nowrap"
     >
       <span class="block">
-        <span class="text-brand-black">NO</span><span class="text-brand-lime">T ANOTHE</span><span class="text-brand-black">R</span>
+        <span id="manifesto-no" class="text-brand-black">NO</span><span class="text-brand-lime">T ANOTHE</span><span id="manifesto-r" class="text-brand-black">R</span>
       </span>
       <span class="mt-2 block md:mt-4">
-        <span class="text-brand-black">DIG</span><span class="text-brand-lime">ITAL AGEN</span><span class="text-brand-black">CY</span>
+        <span id="manifesto-dig" class="text-brand-black">DIG</span><span class="text-brand-lime">ITAL AGEN</span><span id="manifesto-cy" class="text-brand-black">CY</span>
       </span>
     </h2>
   </div>
 
-  <div class="relative z-20 mx-auto mt-20 w-full max-w-[var(--container-max)] px-6 md:px-14">
-    <p
-      data-reveal
-      class="max-w-[780px] font-body text-lg leading-[1.38] font-normal text-text-primary md:text-[clamp(1.4rem,2vw,1.95rem)]"
-    >
-      Cuestionamos lo obvio.<br />
-      Construimos lo que te impulsa hacia adelante.
-    </p>
+  <div class="relative z-20 mt-12 w-full px-6 md:px-10 lg:px-14">
+    <div data-reveal class="max-w-[920px]">
+      <p class="font-body text-sm font-bold tracking-[0.2em] text-text-primary/65 uppercase md:text-base">
+        Cuestionamos lo obvio.
+      </p>
+      <p class="mt-3 font-body text-[clamp(1.45rem,2.6vw,2.65rem)] leading-[1.22] font-bold tracking-[-0.02em] text-text-primary">
+        Construimos lo que te{' '}
+        <BrushStroke id="statement-forward" class="mx-1 px-3 py-0.5 md:px-4 md:py-1">
+          <span class="text-brand-black">impulsa hacia adelante</span>
+        </BrushStroke>.
+      </p>
+    </div>
   </div>
 </section>

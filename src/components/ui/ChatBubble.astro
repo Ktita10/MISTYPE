@@ -12,10 +12,10 @@ const isQuestion = variant === 'question';
 <div class:list={['flex w-full', isQuestion ? 'justify-end' : 'justify-start']}>
   <div
     class:list={[
-      'px-6 py-4 md:px-7 md:py-5 text-base md:text-[22px] leading-[1.36] text-text-primary',
+      'px-5 py-3.5 md:px-6 md:py-4 text-sm md:text-base lg:text-[17px] leading-[1.38] text-text-primary',
       isQuestion
-        ? 'bg-brand-lime w-full max-w-[716px] rounded-[30px] rounded-br-[6px]'
-        : 'bg-brand-white w-full max-w-[748px] rounded-[30px] rounded-bl-[6px]',
+        ? 'bg-brand-lime w-full max-w-[680px] rounded-[var(--radius-pill-ui)] rounded-br-[var(--radius-tail)]'
+        : 'bg-brand-white w-full max-w-[700px] rounded-[var(--radius-pill-ui)] rounded-bl-[var(--radius-tail)]',
     ]}
   >
     <p class="m-0">{text}</p>

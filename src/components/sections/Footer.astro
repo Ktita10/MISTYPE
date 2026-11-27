@@ -4,80 +4,112 @@ import { NAV_LINKS, SITE_CONFIG, SOCIAL_LINKS } from '@/data/site';
 
 <footer
   id="footer"
-  class="bg-bg-dark px-4 pt-12 pb-6 text-text-primary md:px-14 md:pt-16 md:pb-8"
+  class="bg-bg-dark px-4 pt-12 pb-6 text-text-primary md:px-10 md:pt-16 md:pb-8 lg:px-14"
 >
-  <div class="relative mx-auto w-full max-w-[var(--container-max)] overflow-hidden rounded-[var(--radius-md)] bg-bg-accent pt-14 md:pt-20">
-    <!-- Top decorative notch matching Figma -->
+  <div class="w-full">
+    <!-- Top protruding lime tab matching Figma -->
     <div
-      class="mx-auto -mt-14 mb-10 h-8 w-[60%] max-w-[522px] rounded-b-[var(--radius-md)] bg-bg-dark md:-mt-20 md:mb-14 md:h-12"
+      class="mx-auto h-7 w-[46%] max-w-[460px] rounded-t-[var(--radius-md)] bg-bg-accent md:h-10"
       aria-hidden="true"
     />
 
-    <div class="grid grid-cols-1 gap-12 px-6 md:grid-cols-2 md:px-14">
-      <div>
-        <h2 class="font-heading text-3xl text-text-primary md:text-5xl">
-          Redes Sociales
-        </h2>
-        <ul class="mt-6 flex flex-col gap-4 text-xl font-medium md:text-3xl">
-          {
-            SOCIAL_LINKS.map((item) => (
-              <li>
-                {item.configured ? (
+    <div class="relative overflow-hidden rounded-[var(--radius-md)] bg-bg-accent pt-10 pb-4 md:pt-14 md:pb-6">
+      <div class="grid grid-cols-1 gap-10 px-6 md:grid-cols-2 md:px-14">
+        <div>
+          <h2 class="font-heading text-2xl text-text-primary md:text-4xl">
+            Redes Sociales
+          </h2>
+          <ul class="mt-5 flex flex-col gap-3.5 font-heading text-lg md:text-2xl">
+            {
+              SOCIAL_LINKS.map((item) => {
+                const Tag = item.configured ? 'a' : 'span';
+                return (
+                  <li>
+                    <Tag
+                      href={item.configured ? item.href : undefined}
+                      target={item.configured ? '_blank' : undefined}
+                      rel={item.configured ? 'noopener noreferrer' : undefined}
+                      class:list={[
+                        'inline-flex items-center gap-3 underline decoration-2 underline-offset-4 transition-opacity',
+                        item.configured ? 'hover:opacity-75' : 'opacity-85',
+                      ]}
+                    >
+                      <span>{item.label}</span>
+                      {item.icon === 'instagram' && (
+                        <svg class="size-6 shrink-0 md:size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                          <rect x="2" y="2" width="20" height="20" rx="5" />
+                          <circle cx="12" cy="12" r="4.5" />
+                          <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                        </svg>
+                      )}
+                      {item.icon === 'linkedin' && (
+                        <svg class="size-6 shrink-0 md:size-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                          <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z" />
+                        </svg>
+                      )}
+                      {item.icon === 'whatsapp' && (
+                        <svg class="size-6 shrink-0 md:size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M21 11.5a8.5 8.5 0 0 1-12.56 7.47L3 20.5l1.62-5.15A8.5 8.5 0 1 1 21 11.5Z" />
+                          <path d="M9.5 8.8c.2-.4.4-.4.6-.4h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .4-.1.6l-.5.6c-.1.1-.2.3-.1.5.5.9 1.3 1.7 2.2 2.2.2.1.4 0 .5-.1l.6-.5c.2-.1.4-.2.6-.1l1.6.7c.3.1.4.3.4.5v.5c0 .2 0 .4-.4.6-.6.3-1.4.4-2.5 0-1.7-.6-3.7-2.6-4.3-4.3-.4-1.1-.3-1.9 0-2.5Z" />
+                        </svg>
+                      )}
+                      {item.icon === 'tiktok' && (
+                        <svg class="size-6 shrink-0 md:size-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                          <path d="M16.6 5.82s.51.5 0 0A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48Z" />
+                        </svg>
+                      )}
+                    </Tag>
+                  </li>
+                );
+              })
+            }
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="font-heading text-2xl text-text-primary md:text-4xl">
+            Secciones
+          </h2>
+          <ul class="mt-5 flex flex-col gap-3.5 font-heading text-lg md:text-2xl">
+            {
+              NAV_LINKS.map((link) => (
+                <li>
                   <a
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-flex items-center gap-3 underline decoration-2 underline-offset-4 transition-opacity hover:opacity-75"
+                    href={link.href}
+                    class="underline decoration-2 underline-offset-4 transition-opacity hover:opacity-75"
                   >
-                    <span>{item.label}</span>
+                    {link.label}
                   </a>
-                ) : (
-                  <span class="inline-flex items-center gap-3 underline decoration-2 underline-offset-4 opacity-80">
-                    <span>{item.label}</span>
-                  </span>
-                )}
-              </li>
-            ))
-          }
-        </ul>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
       </div>
 
-      <div>
-        <h2 class="font-heading text-3xl text-text-primary md:text-5xl">
-          Secciones
-        </h2>
-        <ul class="mt-6 flex flex-col gap-4 text-xl font-medium md:text-3xl">
-          {
-            NAV_LINKS.map((link) => (
-              <li>
-                <a
-                  href={link.href}
-                  class="underline decoration-2 underline-offset-4 transition-opacity hover:opacity-75"
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
+      <div class="mt-12 overflow-hidden px-4 md:mt-16 md:px-8" aria-hidden="true">
+        <p class="text-center font-brand text-[clamp(3rem,12.2vw,11rem)] leading-[0.92] text-brand-black select-none">
+          {SITE_CONFIG.wordmarkUpper}
+        </p>
       </div>
     </div>
 
-    <div class="mt-16 overflow-hidden px-4 md:mt-24 md:px-8" aria-hidden="true">
-      <p class="-mb-[0.18em] text-center font-brand text-[clamp(3.2rem,14vw,11.875rem)] leading-none text-brand-black select-none">
-        {SITE_CONFIG.wordmarkUpper}
-      </p>
-    </div>
-  </div>
+    <!-- Bottom bar with protruding center lime tab flanked by legal & location metadata -->
+    <div class="grid grid-cols-1 items-start gap-4 text-xs text-text-inverse md:grid-cols-[1fr_minmax(260px,460px)_1fr] md:text-sm">
+      <div class="flex flex-wrap items-center gap-6 pt-3 font-heading md:justify-start">
+        <span>Términos</span>
+        <span>Política de Privacidad</span>
+      </div>
 
-  <div class="mx-auto mt-5 flex w-full max-w-[var(--container-max)] flex-wrap items-center justify-between gap-4 px-2 text-xs text-text-inverse md:text-sm">
-    <div class="flex items-center gap-6">
-      <span>Términos</span>
-      <span>Política de Privacidad</span>
-    </div>
-    <div class="flex items-center gap-8">
-      <span>{SITE_CONFIG.location}</span>
-      <span>{SITE_CONFIG.year}</span>
+      <div
+        class="mx-auto hidden h-8 w-full max-w-[460px] rounded-b-[var(--radius-md)] bg-bg-accent md:block md:h-11"
+        aria-hidden="true"
+      />
+
+      <div class="flex flex-wrap items-center gap-8 pt-3 font-heading md:justify-end">
+        <span>{SITE_CONFIG.location}</span>
+        <span>{SITE_CONFIG.year}</span>
+      </div>
     </div>
   </div>
 </footer>
