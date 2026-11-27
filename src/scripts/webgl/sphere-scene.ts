@@ -188,7 +188,7 @@ const VERTEX_SHADER = /* glsl */ `
 `;
 
 // ============================================================================
-// 2. FRAGMENT SHADER — MISTYPE "Negro Vidriado" (Glazed Obsidian + Lime #e3f480)
+// 2. FRAGMENT SHADER — MISTYPE Pure Glossy Black Obsidian Studio Sphere
 // ============================================================================
 const FRAGMENT_SHADER = /* glsl */ `
   uniform float uTime;
@@ -208,32 +208,34 @@ const FRAGMENT_SHADER = /* glsl */ `
     vec3 reflectDir = reflect(-viewDir, normal);
     float ndv = max(dot(normal, viewDir), 0.0);
 
-    vec3 pitchBlack   = vec3(0.010, 0.011, 0.014);
-    vec3 onyxDark     = vec3(0.032, 0.035, 0.042);
-    vec3 darkOlive    = vec3(0.200, 0.245, 0.045);
-    vec3 vividLime    = vec3(0.890, 0.957, 0.502); // #e3f480
-    vec3 hotLimeWhite = vec3(0.965, 1.000, 0.800);
-    vec3 studioWhite  = vec3(0.955, 0.975, 1.000);
-    vec3 coolBounce   = vec3(0.550, 0.600, 0.665);
+    vec3 pitchBlack  = vec3(0.008, 0.009, 0.012);
+    vec3 onyxDark    = vec3(0.028, 0.030, 0.036);
+    vec3 charcoalMid = vec3(0.085, 0.090, 0.102);
+    vec3 silverRim   = vec3(0.760, 0.790, 0.840);
+    vec3 studioWhite = vec3(0.970, 0.980, 1.000);
+    vec3 coolBounce  = vec3(0.450, 0.490, 0.550);
 
     float centerDepth = smoothstep(0.0, 0.95, ndv);
-    vec3 color = mix(onyxDark, pitchBlack, centerDepth * 0.85);
+    vec3 color = mix(onyxDark, pitchBlack, centerDepth * 0.88);
 
-    float limeArcDir = normal.x * 0.68 + normal.y * 0.68 + normal.z * 0.25;
     float fresnel = pow(1.0 - ndv, 2.8);
     float rightRimMask = smoothstep(-0.05, 0.78, normal.x * 0.72 + normal.y * 0.62);
 
-    float oliveGlow = smoothstep(0.05, 0.82, limeArcDir) * (0.35 + 0.65 * (1.0 - ndv));
-    color = mix(color, darkOlive, oliveGlow * 0.85);
+    // Subtle charcoal depth gradient along the curved upper-right rim
+    float rimCurve = normal.x * 0.68 + normal.y * 0.68 + normal.z * 0.25;
+    float sheenGlow = smoothstep(0.08, 0.82, rimCurve) * (0.25 + 0.65 * (1.0 - ndv));
+    color = mix(color, charcoalMid, sheenGlow * 0.75);
 
-    float limeBand = smoothstep(0.28, 0.88, limeArcDir) * pow(1.0 - ndv, 1.65);
-    float limeSpecSweep = pow(max(dot(reflectDir, normalize(vec3(0.66, 0.68, 0.32))), 0.0), 18.0);
-    float limeTotal = clamp(limeBand * 1.25 + limeSpecSweep * rightRimMask * 0.95, 0.0, 1.0);
-    color = mix(color, vividLime, limeTotal);
+    // Crisp silver/white glossy rim sweep on upper-right edge
+    float rimBand = smoothstep(0.32, 0.88, rimCurve) * pow(1.0 - ndv, 1.85);
+    float rimSpecSweep = pow(max(dot(reflectDir, normalize(vec3(0.66, 0.68, 0.32))), 0.0), 22.0);
+    float rimTotal = clamp(rimBand * 0.72 + rimSpecSweep * rightRimMask * 0.85, 0.0, 1.0);
+    color = mix(color, silverRim, rimTotal * 0.68);
 
-    float limeCrest = smoothstep(0.62, 0.95, limeSpecSweep) * rightRimMask;
-    color = mix(color, hotLimeWhite, limeCrest * 0.72);
+    float rimCrest = smoothstep(0.62, 0.95, rimSpecSweep) * rightRimMask;
+    color = mix(color, studioWhite, rimCrest * 0.65);
 
+    // Studio softbox window reflections
     vec3 windowDirMain = normalize(vec3(-0.56, 0.48, 0.67));
     float windowDot = max(dot(reflectDir, windowDirMain), 0.0);
     float softboxMain = smoothstep(0.835, 0.935, windowDot) * smoothstep(-0.2, 0.45, -normal.x + normal.y * 0.5);
@@ -242,23 +244,24 @@ const FRAGMENT_SHADER = /* glsl */ `
     float thinDot = max(dot(reflectDir, windowDirThin), 0.0);
     float softboxThin = smoothstep(0.935, 0.978, thinDot);
 
-    color += studioWhite * (softboxMain * 0.58 + softboxThin * 0.42);
+    color += studioWhite * (softboxMain * 0.62 + softboxThin * 0.45);
 
     vec3 keyHalf = normalize(normalize(vec3(-0.52, 0.58, 0.82)) + viewDir);
-    float pinSpec = pow(max(dot(normal, keyHalf), 0.0), 96.0) * 0.48;
+    float pinSpec = pow(max(dot(normal, keyHalf), 0.0), 96.0) * 0.52;
     color += studioWhite * pinSpec;
 
     vec3 lowBounceDir = normalize(vec3(0.55, -0.58, 0.60));
     float lowBounce = smoothstep(0.80, 0.95, max(dot(reflectDir, lowBounceDir), 0.0));
-    color += coolBounce * lowBounce * 0.22;
+    color += coolBounce * lowBounce * 0.24;
 
-    vec3 rimTint = mix(coolBounce * 0.45, vividLime, rightRimMask);
+    vec3 rimTint = mix(coolBounce * 0.5, silverRim * 0.85, rightRimMask);
     color += rimTint * fresnel * 0.38;
 
-    float dentAO = 1.0 - (vDentFactor * 0.35);
+    // Neutral silver-white rim inside viscoelastic dent
+    float dentAO = 1.0 - (vDentFactor * 0.38);
     color *= dentAO;
     float dentRing = smoothstep(0.08, 0.55, vDentFactor) * (1.0 - smoothstep(0.65, 1.05, vDentFactor));
-    color += vividLime * dentRing * 0.22;
+    color += silverRim * dentRing * 0.20;
 
     float grain = (hash(gl_FragCoord.xy + fract(uTime)) - 0.5) * 0.012;
     color = clamp(color + grain, 0.0, 1.0);

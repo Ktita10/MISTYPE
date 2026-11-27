@@ -33,75 +33,92 @@ function computePixelPose(): { pose: SphereTargetPixelPose; immediate: boolean }
   const statement = document.getElementById('manifesto');
   const statementHeading = document.getElementById('manifesto-heading');
 
-  // 5. Manifesto ("NOT ANOTHER DIGITAL AGENCY"): centered round sphere behind the statement
+  // 5. Manifesto ("NOT ANOTHER DIGITAL AGENCY"): locked behind heading without fading or drifting on exit
   if (statement) {
     const stRect = statement.getBoundingClientRect();
-    if (stRect.top < vh * 0.85 && stRect.bottom > vh * 0.15) {
-      const enter = clamp((vh * 0.85 - stRect.top) / (vh * 0.2), 0, 1);
-      const exit = clamp((stRect.bottom - vh * 0.15) / (vh * 0.2), 0, 1);
+    if (stRect.top < vh && stRect.bottom > -vh * 0.25) {
       const headRect = statementHeading?.getBoundingClientRect();
       const cy = headRect
         ? headRect.top + headRect.height * 0.5
         : stRect.top + stRect.height * 0.46;
-      const r = isDesktop ? Math.min(vw * 0.215, 315) : Math.min(vw * 0.36, 175);
+      const noEl = document.getElementById('manifesto-no');
+      const rEl = document.getElementById('manifesto-r');
+      const digEl = document.getElementById('manifesto-dig');
+      const cyEl = document.getElementById('manifesto-cy');
+
+      let cx = vw * 0.5;
+      let r = (isDesktop ? Math.min(vw * 0.19, vh * 0.32, 275) : Math.min(vw * 0.25, 115)) * 1.247;
+
+      if (noEl && rEl && digEl && cyEl) {
+        const leftEdge =
+          Math.max(noEl.getBoundingClientRect().right, digEl.getBoundingClientRect().right) + 2;
+        const rightEdge =
+          Math.min(rEl.getBoundingClientRect().left, cyEl.getBoundingClientRect().left) - 2;
+        if (rightEdge > leftEdge + 40) {
+          cx = (leftEdge + rightEdge) * 0.5;
+          r = Math.min((rightEdge - leftEdge) * 0.5, vh * 0.33) * 1.247;
+        }
+      }
 
       return {
         immediate: true,
         pose: {
-          centerX: vw * 0.5,
+          centerX: cx,
           centerY: cy,
           radiusX: r,
           radiusY: r,
-          opacity: Math.min(enter, exit),
+          opacity: stRect.bottom > 0 ? 1 : 0,
         },
       };
     }
   }
 
-  // 3. Services: whole sphere locked onto #services-sphere-anchor
+  // 3. Services: whole sphere locked onto #services-sphere-anchor without drifting on exit
   if (services && servicesAnchor) {
     const svRect = services.getBoundingClientRect();
-    if (svRect.top < vh * 0.88 && svRect.bottom > vh * 0.12) {
+    if (svRect.top < vh * 0.88 && svRect.bottom > -vh * 0.3) {
       const anchorRect = servicesAnchor.getBoundingClientRect();
       const enterT = clamp((vh * 0.88 - svRect.top) / (vh * 0.42), 0, 1);
-      const exitT = clamp((svRect.bottom - vh * 0.12) / (vh * 0.24), 0, 1);
 
       const targetR = Math.min(anchorRect.width, anchorRect.height) * 0.5;
-      const fromAboutX = isDesktop ? vw * 0.24 : vw * 0.32;
+      const fromAboutX = isDesktop ? vw * 0.22 : vw * 0.25;
       const fromAboutY = vh * 0.82;
-      const fromAboutR = isDesktop ? Math.min(vw * 0.20, 290) : Math.min(vw * 0.34, 155);
+      const fromAboutRx = isDesktop ? Math.min(vw * 0.25, 400) : Math.min(vw * 0.4, 200);
+      const fromAboutRy = isDesktop ? Math.min(vh * 0.34, 330) : Math.min(vh * 0.25, 180);
+
+      const anchorCx = anchorRect.left + anchorRect.width * 0.5;
+      const anchorCy = anchorRect.top + anchorRect.height * 0.5;
 
       return {
-        immediate: false,
+        immediate: enterT >= 0.999,
         pose: {
-          centerX: lerp(fromAboutX, anchorRect.left + anchorRect.width * 0.5, enterT),
-          centerY: lerp(fromAboutY, anchorRect.top + anchorRect.height * 0.5, enterT),
-          radiusX: lerp(fromAboutR, targetR, enterT),
-          radiusY: lerp(fromAboutR, targetR, enterT),
-          opacity: exitT,
+          centerX: lerp(fromAboutX, anchorCx, enterT),
+          centerY: lerp(fromAboutY, anchorCy, enterT),
+          radiusX: lerp(fromAboutRx, targetR, enterT),
+          radiusY: lerp(fromAboutRy, targetR, enterT),
+          opacity: svRect.bottom > 0 ? 1 : 0,
         },
       };
     }
   }
 
   // 1 & 2. Hero -> About Us continuous travel
-  const heroRx = isDesktop ? Math.min(vw * 0.29, 425) : Math.min(vw * 0.44, 215);
-  const heroRy = isDesktop ? Math.min(vw * 0.19, 275) : Math.min(vw * 0.28, 140);
+  const heroRx = isDesktop ? Math.min(vw * 0.38, 560) : Math.min(vw * 0.47, 330);
+  const heroRy = isDesktop ? Math.min(vh * 0.4, 390) : Math.min(vh * 0.31, 225);
 
   if (hero && about) {
     const hRect = hero.getBoundingClientRect();
     const abRect = about.getBoundingClientRect();
 
-    // Hero bottom dome pose: top ~65% of radius rises above hRect.bottom (~180px in Hero)
+    // Hero bottom dome pose: lowered slightly to leave clear space beneath the 3rd marquee row
     const heroCx = vw * 0.5;
     const heroCy = hRect.bottom + heroRy * 0.34;
 
-    // About bottom-left pose: round sphere rising ~290px from the bottom-left of #about
-    const aboutR = isDesktop ? Math.min(vw * 0.205, 295) : Math.min(vw * 0.34, 155);
-    const aboutCx = isDesktop
-      ? Math.max((vw - 1480) * 0.5, 0) + Math.min(vw, 1480) * 0.24
-      : vw * 0.30;
-    const aboutCy = abRect.bottom + aboutR * 0.08;
+    // About bottom-left pose: positioned toward the left edge so right-column text stays unobstructed
+    const aboutRx = isDesktop ? Math.min(vw * 0.25, 400) : Math.min(vw * 0.4, 200);
+    const aboutRy = isDesktop ? Math.min(vh * 0.34, 330) : Math.min(vh * 0.25, 180);
+    const aboutCx = isDesktop ? vw * 0.22 : vw * 0.25;
+    const aboutCy = abRect.bottom + aboutRy * 0.16;
 
     if (hRect.bottom > vh * 0.35) {
       // Primarily in Hero, beginning transition as Hero scrolls up
@@ -111,8 +128,8 @@ function computePixelPose(): { pose: SphereTargetPixelPose; immediate: boolean }
         pose: {
           centerX: lerp(heroCx, aboutCx, t * 0.45),
           centerY: lerp(heroCy, vh * 0.78, t * 0.5),
-          radiusX: lerp(heroRx, aboutR, t * 0.6),
-          radiusY: lerp(heroRy, aboutR, t * 0.6),
+          radiusX: lerp(heroRx, aboutRx, t * 0.6),
+          radiusY: lerp(heroRy, aboutRy, t * 0.6),
           opacity: 1,
         },
       };
@@ -125,8 +142,8 @@ function computePixelPose(): { pose: SphereTargetPixelPose; immediate: boolean }
         pose: {
           centerX: lerp(lerp(heroCx, aboutCx, 0.45), aboutCx, t),
           centerY: lerp(vh * 0.78, aboutCy, t),
-          radiusX: lerp(lerp(heroRx, aboutR, 0.6), aboutR, t),
-          radiusY: lerp(lerp(heroRy, aboutR, 0.6), aboutR, t),
+          radiusX: lerp(lerp(heroRx, aboutRx, 0.6), aboutRx, t),
+          radiusY: lerp(lerp(heroRy, aboutRy, 0.6), aboutRy, t),
           opacity: 1,
         },
       };
@@ -134,7 +151,7 @@ function computePixelPose(): { pose: SphereTargetPixelPose; immediate: boolean }
   }
 
   return {
-    immediate: false,
+    immediate: true,
     pose: {
       centerX: vw * 0.5,
       centerY: vh + 320,
@@ -158,7 +175,6 @@ export default function SphereStage() {
 
     let cancelled = false;
     let scene: MistypeSphereScene | null = null;
-    let wasInManifesto = false;
 
     const handleCursor = ({ active, x, y }: DentCursorFeedback) => {
       const el = cursorRef.current;
@@ -171,17 +187,8 @@ export default function SphereStage() {
 
     const updatePose = () => {
       if (!scene) return;
-      const statement = document.getElementById('manifesto');
-      const vh = window.innerHeight || 1;
-      const isInManifesto = Boolean(
-        statement &&
-          statement.getBoundingClientRect().top < vh * 0.85 &&
-          statement.getBoundingClientRect().bottom > vh * 0.15,
-      );
-
       const { pose, immediate } = computePixelPose();
-      scene.setTargetPose(pose, immediate && !wasInManifesto);
-      wasInManifesto = isInManifesto;
+      scene.setTargetPose(pose, immediate);
     };
 
     const handleServiceSwitch = () => {
@@ -224,7 +231,7 @@ export default function SphereStage() {
         aria-hidden="true"
       >
         {webglFailed ? (
-          <div className="mx-auto mt-[74vh] h-56 w-[52vw] max-w-[760px] rounded-full bg-[radial-gradient(circle_at_30%_28%,#ffffff_0%,#1e1e1e_18%,#030304_68%,#e3f480_100%)] opacity-90" />
+          <div className="mx-auto mt-[66vh] h-72 w-[72vw] max-w-[960px] rounded-full bg-[radial-gradient(circle_at_30%_28%,var(--color-white)_0%,var(--color-charcoal)_18%,var(--color-black)_72%,var(--color-charcoal)_100%)] opacity-95" />
         ) : (
           <canvas ref={canvasRef} className="block size-full" aria-hidden="true" />
         )}
