@@ -51,4 +51,22 @@ export const PROCESS_STEPS: readonly ProcessStep[] = [
     description:
       'Transformamos conceptos en experiencias digitales mediante estrategia, diseño y desarrollo, acompañando cada proyecto desde la primera conversación hasta su lanzamiento final.',
   },
+  {
+    number: '02',
+    title: 'STRATEGY',
+    description:
+      'Definimos la arquitectura, el mensaje y el recorrido ideal de tus usuarios para que cada pantalla tenga un propósito claro y orientado a resultados.',
+  },
+  {
+    number: '03',
+    title: 'DESIGN & DEV',
+    description:
+      'Diseñamos interfaces con identidad propia y las construimos con código limpio, animaciones fluidas y rendimiento optimizado en cada dispositivo.',
+  },
+  {
+    number: '04',
+    title: 'LAUNCH',
+    description:
+      'Validamos cada detalle técnico, optimizamos el posicionamiento y desplegamos tu proyecto listo para crecer, medir conversiones y escalar.',
+  },
 ];

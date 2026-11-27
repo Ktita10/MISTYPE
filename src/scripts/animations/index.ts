@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { initProcessArchElastic } from './process-arch';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -8,6 +9,8 @@ export function initPageAnimations(): void {
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reducedMotion) return;
+
+  initProcessArchElastic();
 
   const revealNodes = gsap.utils.toArray<HTMLElement>('[data-reveal]');
   for (const el of revealNodes) {

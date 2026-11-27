@@ -5,33 +5,85 @@ interface Props {
   number: string;
   title: string;
   description: string;
+  index?: number;
+  total?: number;
 }
 
-const { number, title, description } = Astro.props;
+const { number, title, description, index = 0, total = 1 } = Astro.props;
+
+const glowPositions = [
+  '-top-[28%] -right-[28%]',
+  '-bottom-[28%] -left-[28%]',
+  '-top-[28%] -left-[28%]',
+  '-bottom-[28%] -right-[28%]',
+];
+const glowClass = glowPositions[index % glowPositions.length];
+const totalLabel = String(total).padStart(2, '0');
 ---
 
-<article class="relative mx-auto flex w-full max-w-[785px] flex-col justify-between overflow-hidden rounded-[var(--radius-md)] bg-brand-black px-7 pt-8 pb-14 text-text-inverse md:px-12 md:pt-10 md:pb-24 min-h-[680px] md:min-h-[980px] lg:min-h-[1054px]">
-  <div class="flex w-full flex-col items-center">
-    <!-- Giant numeral spanning ~82% of card width, matching Figma 2015:34 -->
-    <span
-      class="block w-full text-center font-heading text-[clamp(8.5rem,25vw,22.5rem)] leading-[0.8] tracking-[-0.03em] text-brand-white select-none"
-      aria-hidden="true"
-    >
-      {number}
-    </span>
+<article
+  class="relative flex h-full w-full flex-col overflow-hidden rounded-[var(--radius-md)] bg-brand-black text-text-inverse ring-1 ring-brand-lime/30"
+>
+  <!-- Decorative layers: lime glow, dotted grid and concentric rings -->
+  <div
+    aria-hidden="true"
+    class:list={[
+      'pointer-events-none absolute size-[78%] rounded-full bg-brand-lime/25 blur-3xl',
+      glowClass,
+    ]}
+  >
+  </div>
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 [background-image:radial-gradient(var(--color-white)_1px,transparent_1px)] [background-size:22px_22px] opacity-[0.07]"
+  >
+  </div>
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 400 400"
+    fill="none"
+    class="pointer-events-none absolute -right-[18%] -bottom-[12%] w-[78%] opacity-40"
+  >
+    <circle cx="200" cy="200" r="190" stroke="var(--color-lime)" stroke-width="1.5"></circle>
+    <circle cx="200" cy="200" r="140" stroke="var(--color-lime)" stroke-width="1.5"></circle>
+    <circle cx="200" cy="200" r="90" stroke="var(--color-lime)" stroke-width="1.5"></circle>
+  </svg>
 
-    <!-- Grunge lime paint-splatter banner overlapping the base of 01, matching Figma 2015:35 & 2015:37 -->
-    <div class="-mt-5 flex w-[92%] justify-center md:-mt-11">
-      <BrushStroke id={`card-${number}`} class="w-full py-5 md:py-8">
-        <h3 class="font-heading text-[clamp(2rem,4.6vw,3.9rem)] leading-none tracking-normal text-brand-black uppercase">
-          {title}
-        </h3>
-      </BrushStroke>
+  <div class="relative z-10 flex h-full w-full flex-col justify-between p-6 md:p-9">
+    <!-- Top row: step progress -->
+    <div class="flex items-center justify-end font-body text-xs font-semibold tracking-[0.2em] uppercase md:text-sm">
+      <span class="text-brand-white/70">{number} / {totalLabel}</span>
+    </div>
+
+    <!-- Giant numeral with offset lime outline (always visible, even on side cards) -->
+    <div class="relative my-auto flex w-full justify-center py-2">
+      <span
+        aria-hidden="true"
+        class="absolute block translate-x-[0.045em] translate-y-[0.045em] font-heading text-[clamp(7.5rem,24svh,14rem)] leading-[0.82] tracking-[-0.03em] text-transparent select-none [-webkit-text-stroke:2px_var(--color-lime)]"
+      >
+        {number}
+      </span>
+      <span
+        aria-hidden="true"
+        class="relative block font-heading text-[clamp(7.5rem,24svh,14rem)] leading-[0.82] tracking-[-0.03em] text-brand-white select-none"
+      >
+        {number}
+      </span>
+    </div>
+
+    <!-- Info block: revealed when the card reaches the center -->
+    <div data-card-content class="flex w-full flex-col gap-5 transition-opacity duration-200 md:gap-6">
+      <div class="flex w-[94%] justify-start">
+        <BrushStroke id={`card-${number}`} class="w-full py-3 md:py-4">
+          <h3 class="text-center font-heading text-[clamp(1.6rem,3vw,2.8rem)] leading-none tracking-normal text-brand-black uppercase">
+            {title}
+          </h3>
+        </BrushStroke>
+      </div>
+
+      <p class="w-full text-left font-body text-base leading-[1.4] font-normal text-brand-white md:text-[clamp(1.1rem,1.45vw,1.4rem)]">
+        {description}
+      </p>
     </div>
   </div>
-
-  <!-- Left-aligned body copy matching Figma 2015:39 -->
-  <p class="mt-12 w-full max-w-[660px] px-1 text-left font-body text-xl leading-[1.36] font-normal text-brand-white md:mt-14 md:px-2 md:text-[clamp(1.5rem,2.15vw,2rem)]">
-    {description}
-  </p>
 </article>

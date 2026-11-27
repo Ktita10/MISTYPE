@@ -3,26 +3,30 @@ import ProcessCard from '@/components/ui/ProcessCard.astro';
 import { PROCESS_STEPS } from '@/data/site';
 ---
 
-<section id="proceso" aria-labelledby="process-heading" class="relative overflow-hidden">
-  <!-- Part 1: 1080px reference section — deep parabolic black arch over lime (#e3f480) -->
-  <div class="relative flex min-h-[780px] flex-col justify-between bg-bg-accent pb-24 text-text-primary md:min-h-[980px] md:pb-36 lg:min-h-[1080px]">
-    <div class="relative w-full overflow-hidden">
+<section id="proceso" aria-labelledby="process-heading" class="relative z-20 overflow-x-clip">
+  <!-- Part 1: deep parabolic black arch over lime (#e3f480) -->
+  <div class="relative flex min-h-[85svh] flex-col justify-between overflow-hidden bg-bg-accent pb-16 text-text-primary md:min-h-[95svh] md:pb-24">
+    <div class="relative w-full">
       <svg
-        viewBox="0 0 1480 460"
+        id="process-arch-svg"
+        viewBox="0 0 1480 440"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        class="block h-[250px] w-full md:h-[420px] lg:h-[460px]"
+        class="block h-[230px] w-full overflow-visible md:h-[360px] lg:h-[420px]"
         preserveAspectRatio="none"
         aria-hidden="true"
       >
-        <path d="M0 0H1480V24Q740 840 0 24V0Z" fill="var(--color-black)" />
+        <path
+          id="process-arch-path"
+          d="M0 0H1480V22Q740 800 0 22V0Z"
+          fill="var(--color-black)"
+        />
       </svg>
 
       <div class="absolute inset-x-0 top-0 flex h-[78%] items-center justify-center px-6">
         <h2
           id="process-heading"
-          data-reveal
-          class="text-center font-heading text-[clamp(2.25rem,5.4vw,5rem)] leading-[1.12] text-text-inverse"
+          class="text-center font-heading text-[clamp(2.25rem,5vw,4.6rem)] leading-[1.12] text-text-inverse"
         >
           From idea to <br />
           <span class="text-brand-lime">reality</span>
@@ -30,10 +34,10 @@ import { PROCESS_STEPS } from '@/data/site';
       </div>
     </div>
 
-    <div class="mx-auto my-auto w-full max-w-[1180px] px-6 pt-10 text-center md:px-12 md:pt-14">
+    <div class="mx-auto my-auto w-full max-w-[1020px] px-6 pt-8 text-center md:px-12">
       <p
         data-reveal
-        class="font-body text-lg leading-[1.42] font-normal text-text-primary md:text-[clamp(1.45rem,2.15vw,2rem)]"
+        class="font-body text-lg leading-[1.42] font-normal text-text-primary md:text-[clamp(1.35rem,2vw,1.85rem)]"
       >
         Transformamos conceptos en experiencias digitales mediante estrategia,
         diseño y desarrollo, acompañando cada proyecto desde la primera
@@ -42,50 +46,169 @@ import { PROCESS_STEPS } from '@/data/site';
     </div>
   </div>
 
-  <!-- Part 2: White canvas with 3D perspective trapezoid monoliths flanking the 01 card -->
-  <div class="relative flex min-h-[840px] items-center bg-bg-light py-20 text-text-primary md:min-h-[1180px] md:py-28">
-    <div class="relative mx-auto flex w-full max-w-[1720px] items-center justify-center gap-8 px-4 md:gap-12 lg:gap-16">
-      <!-- Left 3D perspective trapezoid matching Figma Vector 2015:31 (538.5 x 1292) -->
-      <svg
-        viewBox="0 0 540 1292"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-        class="hidden h-[1080px] w-[260px] shrink-0 -ml-28 lg:block xl:-ml-36 xl:h-[1220px] xl:w-[420px]"
-        preserveAspectRatio="none"
+  <!-- Part 2: Scroll-driven 3D carousel over white canvas -->
+  <div
+    id="process-carousel-track"
+    data-step-count={PROCESS_STEPS.length}
+    class="relative min-h-[320vh] bg-bg-light text-text-primary lg:min-h-[360vh]"
+  >
+    <div class="sticky top-0 flex h-[100svh] w-full flex-col items-center justify-center overflow-hidden px-4 pt-20 pb-6 md:pt-24 md:pb-8">
+      <div
+        id="process-carousel-stage"
+        class="relative flex h-[min(72svh,660px)] w-full items-center justify-center"
+        style="perspective: 1600px; transform-style: preserve-3d;"
       >
-        <path
-          d="M0 20C0 7.2 11.8 -2.1 24.3 0.6L524.3 108.6C533.5 110.6 540 118.7 540 128.1V1163.9C540 1173.3 533.5 1181.4 524.3 1183.4L24.3 1291.4C11.8 1294.1 0 1284.8 0 1272V20Z"
-          fill="var(--color-black)"
-        />
-      </svg>
-
-      <div data-reveal class="w-full max-w-[785px] shrink-0">
         {
-          PROCESS_STEPS.map((step) => (
-            <ProcessCard
-              number={step.number}
-              title={step.title}
-              description={step.description}
-            />
+          PROCESS_STEPS.map((step, index) => (
+            <div
+              data-process-slide={index}
+              class="absolute inset-0 m-auto h-full w-[min(86vw,580px)] will-change-transform"
+            >
+              <ProcessCard
+                number={step.number}
+                title={step.title}
+                description={step.description}
+                index={index}
+                total={PROCESS_STEPS.length}
+              />
+            </div>
           ))
         }
       </div>
 
-      <!-- Right 3D perspective trapezoid matching Figma Vector 2015:26 (538.5 x 1292) -->
-      <svg
-        viewBox="0 0 540 1292"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-        class="hidden h-[1080px] w-[260px] shrink-0 -mr-28 lg:block xl:-mr-36 xl:h-[1220px] xl:w-[420px]"
-        preserveAspectRatio="none"
-      >
-        <path
-          d="M540 20C540 7.2 528.2 -2.1 515.7 0.6L15.7 108.6C6.5 110.6 0 118.7 0 128.1V1163.9C0 1173.3 6.5 1181.4 15.7 1183.4L515.7 1291.4C528.2 1294.1 540 1284.8 540 1272V20Z"
-          fill="var(--color-black)"
-        />
-      </svg>
+      <!-- Carousel step indicator & interactive controls -->
+      <div class="mt-6 flex items-center gap-4 md:mt-8">
+        <span class="font-body text-sm font-semibold tracking-widest text-text-primary">
+          <span id="process-step-index">01</span>
+          <span class="opacity-45"> / {String(PROCESS_STEPS.length).padStart(2, '0')}</span>
+        </span>
+
+        <div class="flex items-center gap-2" role="group" aria-label="Pasos del proceso">
+          {
+            PROCESS_STEPS.map((step, index) => (
+              <button
+                type="button"
+                data-process-dot={index}
+                aria-label={`Paso ${step.number}: ${step.title}`}
+                aria-pressed={index === 0 ? 'true' : 'false'}
+                class="h-2.5 w-6 cursor-pointer rounded-full bg-brand-black/20 transition-all duration-200 hover:bg-brand-black/50 aria-[pressed=true]:w-10 aria-[pressed=true]:bg-brand-black"
+              />
+            ))
+          }
+        </div>
+      </div>
     </div>
   </div>
 </section>
+
+<script>
+  const track = document.getElementById('process-carousel-track');
+  const stepIndexEl = document.getElementById('process-step-index');
+  const slides = Array.from(document.querySelectorAll<HTMLElement>('[data-process-slide]'));
+  const dots = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-process-dot]'));
+
+  if (track && slides.length > 0) {
+    const count = slides.length;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+
+    const updateCarousel = (progress: number) => {
+      const clampedP = clamp(progress, 0, Math.max(count - 1, 0));
+      const nearestIndex = Math.round(clampedP);
+      const isDesktopOrTablet = window.innerWidth >= 768;
+
+      if (stepIndexEl) {
+        stepIndexEl.textContent = String(nearestIndex + 1).padStart(2, '0');
+      }
+
+      for (let i = 0; i < dots.length; i++) {
+        dots[i].setAttribute('aria-pressed', i === nearestIndex ? 'true' : 'false');
+      }
+
+      for (let i = 0; i < count; i++) {
+        const slide = slides[i];
+        const content = slide.querySelector<HTMLElement>('[data-card-content]');
+        const offset = i - clampedP;
+        const absOffset = Math.abs(offset);
+
+        if (reducedMotion) {
+          const isActive = i === nearestIndex;
+          slide.style.visibility = isActive ? 'visible' : 'hidden';
+          slide.style.opacity = isActive ? '1' : '0';
+          slide.style.zIndex = isActive ? '30' : '10';
+          slide.style.pointerEvents = isActive ? 'auto' : 'none';
+          slide.style.transform = 'translate3d(0, 0, 0)';
+          if (content) content.style.opacity = isActive ? '1' : '0';
+          continue;
+        }
+
+        const maxVisibleOffset = isDesktopOrTablet ? 1.5 : 0.95;
+
+        if (absOffset > maxVisibleOffset) {
+          slide.style.visibility = 'hidden';
+          slide.style.opacity = '0';
+          slide.style.zIndex = '10';
+          slide.style.pointerEvents = 'none';
+          if (content) content.style.opacity = '0';
+          continue;
+        }
+
+        // Neighbouring cards peek in from the sides with their numeral/design visible
+        // but their info hidden until they reach the center.
+        const tx = offset * 98;
+        const tz = -Math.min(absOffset, 1) * 150;
+        const ry = clamp(-offset * 30, -34, 34);
+        const sc = 1 - Math.min(absOffset, 1) * 0.16;
+
+        const slideOpacity =
+          absOffset <= 1 ? 1 : clamp((maxVisibleOffset - absOffset) / (maxVisibleOffset - 1), 0, 1);
+
+        const contentOpacity = absOffset <= 0.12 ? 1 : clamp((0.42 - absOffset) / 0.3, 0, 1);
+
+        slide.style.visibility = 'visible';
+        slide.style.opacity = slideOpacity.toFixed(3);
+        slide.style.zIndex = absOffset <= 0.45 ? '30' : '20';
+        slide.style.pointerEvents = absOffset <= 0.45 ? 'auto' : 'none';
+        slide.style.transform = `translate3d(${tx.toFixed(2)}%, 0, ${tz.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+
+        if (content) {
+          content.style.opacity = contentOpacity.toFixed(3);
+          content.style.transform = `translate3d(0, ${((1 - contentOpacity) * 16).toFixed(1)}px, 0)`;
+        }
+      }
+    };
+
+    const onScroll = () => {
+      if (count <= 1) {
+        updateCarousel(0);
+        return;
+      }
+      const rect = track.getBoundingClientRect();
+      const scrollable = Math.max(rect.height - window.innerHeight, 1);
+      const raw = clamp(-rect.top / scrollable, 0, 1);
+      const mapped = clamp((raw - 0.06) / 0.88, 0, 1) * (count - 1);
+      updateCarousel(mapped);
+    };
+
+    dots.forEach((dot, idx) => {
+      dot.addEventListener('click', () => {
+        if (reducedMotion) {
+          updateCarousel(idx);
+          return;
+        }
+        const rect = track.getBoundingClientRect();
+        const trackTop = window.scrollY + rect.top;
+        const scrollable = Math.max(rect.height - window.innerHeight, 1);
+        const targetNorm = count > 1 ? 0.06 + (idx / (count - 1)) * 0.88 : 0;
+        window.scrollTo({
+          top: trackTop + targetNorm * scrollable,
+          behavior: 'smooth',
+        });
+      });
+    });
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    onScroll();
+  }
+</script>
