@@ -1,0 +1,19 @@
+---
+interface Props {
+  label: string;
+  variant?: 'lime' | 'dark';
+}
+
+const { label, variant = 'lime' } = Astro.props;
+---
+
+<span
+  class:list={[
+    'inline-flex items-center rounded-full px-3.5 py-1 text-xs font-medium uppercase tracking-wider',
+    variant === 'lime'
+      ? 'bg-brand-lime text-text-primary'
+      : 'bg-surface-elevated text-brand-lime',
+  ]}
+>
+  {label}
+</span>

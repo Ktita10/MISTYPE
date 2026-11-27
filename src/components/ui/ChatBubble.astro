@@ -1,0 +1,23 @@
+---
+interface Props {
+  variant: 'question' | 'answer';
+  text: string;
+}
+
+const { variant, text } = Astro.props;
+
+const isQuestion = variant === 'question';
+---
+
+<div class:list={['flex w-full', isQuestion ? 'justify-end' : 'justify-start']}>
+  <div
+    class:list={[
+      'px-6 py-4 md:px-7 md:py-5 text-base md:text-[22px] leading-[1.36] text-text-primary',
+      isQuestion
+        ? 'bg-brand-lime w-full max-w-[716px] rounded-[30px] rounded-br-[6px]'
+        : 'bg-brand-white w-full max-w-[748px] rounded-[30px] rounded-bl-[6px]',
+    ]}
+  >
+    <p class="m-0">{text}</p>
+  </div>
+</div>

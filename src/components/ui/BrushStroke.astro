@@ -1,0 +1,72 @@
+---
+interface Props {
+  id: string;
+  class?: string;
+}
+
+const { id, class: className = '' } = Astro.props;
+const filterId = `mistype-grunge-${id}`;
+---
+
+<span class:list={['relative inline-flex items-center justify-center isolate', className]}>
+  <svg
+    viewBox="0 0 600 160"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+    class="pointer-events-none absolute -inset-x-[4%] -inset-y-[10%] -z-10 h-[120%] w-[108%] overflow-visible select-none"
+  >
+    <defs>
+      <filter id={filterId} x="-12%" y="-22%" width="124%" height="144%">
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency="0.045 0.14"
+          numOctaves="4"
+          seed="17"
+          result="noise"
+        />
+        <feDisplacementMap
+          in="SourceGraphic"
+          in2="noise"
+          scale="22"
+          xChannelSelector="R"
+          yChannelSelector="G"
+          result="displaced"
+        />
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency="0.18 0.35"
+          numOctaves="3"
+          seed="9"
+          result="fineGrain"
+        />
+        <feDisplacementMap
+          in="displaced"
+          in2="fineGrain"
+          scale="7"
+          xChannelSelector="B"
+          yChannelSelector="R"
+        />
+      </filter>
+    </defs>
+
+    <g filter={`url(#${filterId})`} fill="var(--color-lime)">
+      <!-- Core thick roller pass -->
+      <path
+        d="M22 24 C145 14, 455 15, 578 25 C590 56, 592 104, 576 136 C442 145, 158 146, 24 135 C10 104, 11 54, 22 24 Z"
+      />
+      <!-- Dry-brush edge streaks & paint splatters matching Figma Mancha -->
+      <rect x="46" y="13" width="160" height="10" rx="4" />
+      <rect x="290" y="12" width="210" height="9" rx="4" />
+      <rect x="64" y="136" width="195" height="11" rx="4" />
+      <rect x="335" y="137" width="185" height="9" rx="4" />
+      <circle cx="16" cy="48" r="7" />
+      <circle cx="12" cy="96" r="6" />
+      <circle cx="586" cy="52" r="7" />
+      <circle cx="588" cy="112" r="5" />
+      <circle cx="135" cy="11" r="4" />
+      <circle cx="445" cy="148" r="4.5" />
+      <circle cx="272" cy="147" r="4" />
+    </g>
+  </svg>
+  <slot />
+</span>

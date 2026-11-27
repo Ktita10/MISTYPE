@@ -1,0 +1,39 @@
+:root {
+  /* Paleta base extraida de Figma */
+  --color-black: #000000;
+  --color-ink: #0a0a0a;
+  --color-charcoal: #1e1e1e;
+  --color-lime: #e3f480;
+  --color-white: #ffffff;
+  --color-ice: #e8eef5;
+
+  /* Tokens semanticos */
+  --bg-dark: var(--color-black);
+  --bg-light: var(--color-white);
+  --bg-accent: var(--color-lime);
+  --surface-elevated: var(--color-charcoal);
+
+  --text-primary: var(--color-ink);
+  --text-charcoal: var(--color-charcoal);
+  --text-inverse: var(--color-white);
+
+  --accent: var(--color-lime);
+  --accent-contrast: var(--color-ink);
+
+  /* Tipografias del diseno */
+  --font-brand: 'Oi', cursive;
+  --font-heading: 'Gasoek One', sans-serif;
+  --font-body: 'Space Grotesk', system-ui, sans-serif;
+
+  /* Radios y formas */
+  --radius-tail: 6px;
+  --radius-md: 16px;
+  --radius-pill-ui: 30px;
+  --radius-full: 9999px;
+
+  /* Sombras */
+  --shadow-sphere-label: 0 3px 12px rgba(6, 9, 14, 0.32);
+
+  /* Layout */
+  --container-max: 1480px;
+}

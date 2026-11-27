@@ -1,0 +1,59 @@
+---
+interface Props {
+  href?: string;
+  variant?: 'light' | 'accent' | 'dark';
+  size?: 'sm' | 'md';
+  class?: string;
+  ariaLabel?: string;
+  external?: boolean;
+}
+
+const {
+  href,
+  variant = 'light',
+  size = 'md',
+  class: className = '',
+  ariaLabel,
+  external = false,
+} = Astro.props;
+
+const variantClasses = {
+  light:
+    'bg-brand-white text-text-primary hover:bg-brand-lime active:scale-[0.98]',
+  accent:
+    'bg-brand-lime text-text-primary hover:bg-brand-white active:scale-[0.98]',
+  dark: 'bg-brand-ink text-text-inverse hover:bg-brand-charcoal active:scale-[0.98]',
+};
+
+const sizeClasses = {
+  sm: 'min-h-[38px] px-5 py-2 text-sm font-medium',
+  md: 'min-h-[54px] px-8 py-3.5 text-base font-medium',
+};
+
+const classes = [
+  'inline-flex items-center justify-center gap-2 rounded-full transition-colors duration-200 cursor-pointer select-none',
+  variantClasses[variant],
+  sizeClasses[size],
+  className,
+]
+  .filter(Boolean)
+  .join(' ');
+---
+
+{
+  href ? (
+    <a
+      href={href}
+      class={classes}
+      aria-label={ariaLabel}
+      target={external ? '_blank' : undefined}
+      rel={external ? 'noopener noreferrer' : undefined}
+    >
+      <slot />
+    </a>
+  ) : (
+    <button type="button" class={classes} aria-label={ariaLabel}>
+      <slot />
+    </button>
+  )
+}

@@ -1,0 +1,41 @@
+---
+import { SITE_CONFIG } from '@/data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+  ogImage?: string;
+  noindex?: boolean;
+}
+
+const {
+  title = SITE_CONFIG.defaultTitle,
+  description = SITE_CONFIG.defaultDescription,
+  canonicalPath = Astro.url.pathname,
+  ogImage = '/og-image.svg',
+  noindex = false,
+} = Astro.props;
+
+const base = Astro.site ?? new URL(SITE_CONFIG.siteUrl);
+const canonicalUrl = new URL(canonicalPath, base).toString();
+const ogImageUrl = new URL(ogImage, base).toString();
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonicalUrl} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="es_AR" />
+<meta property="og:site_name" content={SITE_CONFIG.brandName} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:image" content={ogImageUrl} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageUrl} />

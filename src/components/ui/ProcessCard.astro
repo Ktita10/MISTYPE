@@ -1,0 +1,37 @@
+---
+import BrushStroke from '@/components/ui/BrushStroke.astro';
+
+interface Props {
+  number: string;
+  title: string;
+  description: string;
+}
+
+const { number, title, description } = Astro.props;
+---
+
+<article class="relative mx-auto flex w-full max-w-[785px] flex-col justify-between overflow-hidden rounded-[var(--radius-md)] bg-brand-black px-7 pt-8 pb-14 text-text-inverse md:px-12 md:pt-10 md:pb-24 min-h-[680px] md:min-h-[980px] lg:min-h-[1054px]">
+  <div class="flex w-full flex-col items-center">
+    <!-- Giant numeral spanning ~82% of card width, matching Figma 2015:34 -->
+    <span
+      class="block w-full text-center font-heading text-[clamp(8.5rem,25vw,22.5rem)] leading-[0.8] tracking-[-0.03em] text-brand-white select-none"
+      aria-hidden="true"
+    >
+      {number}
+    </span>
+
+    <!-- Grunge lime paint-splatter banner overlapping the base of 01, matching Figma 2015:35 & 2015:37 -->
+    <div class="-mt-5 flex w-[92%] justify-center md:-mt-11">
+      <BrushStroke id={`card-${number}`} class="w-full py-5 md:py-8">
+        <h3 class="font-heading text-[clamp(2rem,4.6vw,3.9rem)] leading-none tracking-normal text-brand-black uppercase">
+          {title}
+        </h3>
+      </BrushStroke>
+    </div>
+  </div>
+
+  <!-- Left-aligned body copy matching Figma 2015:39 -->
+  <p class="mt-12 w-full max-w-[660px] px-1 text-left font-body text-xl leading-[1.36] font-normal text-brand-white md:mt-14 md:px-2 md:text-[clamp(1.5rem,2.15vw,2rem)]">
+    {description}
+  </p>
+</article>

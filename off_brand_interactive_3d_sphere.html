@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive 3D Sphere — Black, Gray & Orange</title>
+  <!-- Three.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-color: #0d0d10;
+      --cursor-bg: #111115;
+      --cursor-border: #ff5a00;
+      --cursor-dot: #ff5a00;
+      --cursor-size: 36px;
+    }
+
+    body.theme-pastel {
+      --bg-color: #e4e2dd;
+      --cursor-bg: #161618;
+      --cursor-border: rgba(255, 255, 255, 0.75);
+      --cursor-dot: #ff8a5b;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-color);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      user-select: none;
+    }
+
+    #sphere-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Cuando el cursor está sobre la esfera, ocultamos el puntero nativo */
+    #sphere-container.is-hovering {
+      cursor: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Mini círculo sólido diseñado para tapar el centro exacto del hundimiento */
+    #sphere-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: var(--cursor-size);
+      height: var(--cursor-size);
+      border-radius: 50%;
+      background: var(--cursor-bg);
+      border: 1.5px solid var(--cursor-border);
+      box-shadow:
+        0 6px 20px rgba(0, 0, 0, 0.55),
+        inset 0 1px 2px rgba(255, 255, 255, 0.12);
+      pointer-events: none;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translate3d(-100px, -100px, 0) translate(-50%, -50%) scale(0);
+      opacity: 0;
+      transition:
+        transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.18s ease,
+        background-color 0.3s ease,
+        border-color 0.3s ease;
+      will-change: transform, opacity;
+    }
+
+    /* Punto mínimo central decorativo dentro del disco opaco */
+    #sphere-cursor::after {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--cursor-dot);
+      transition: transform 0.2s ease, background-color 0.3s ease;
+    }
+
+    #sphere-cursor.active {
+      opacity: 1;
+    }
+
+    /* Selector minimalista opcional en la esquina inferior derecha */
+    .controls-pill {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(20, 20, 24, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #d4d4d8;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: #f4f4f6;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pill-btn:hover {
+      background: rgba(255, 90, 0, 0.2);
+      border-color: #ff5a00;
+    }
+
+    .pill-btn.active {
+      background: #ff5a00;
+      border-color: #ff5a00;
+      color: #09090b;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Contenedor aislado únicamente para la esfera 3D -->
+  <div id="sphere-container"></div>
+
+  <!-- Mini círculo sólido del cursor que cubre el centro donde se hunde la esfera -->
+  <div id="sphere-cursor" aria-hidden="true"></div>
+
+  <!-- Control discreto para alternar paleta o color del mini círculo -->
+  <div class="controls-pill">
+    <button id="btn-dark" class="pill-btn active" type="button">Negro / Naranja</button>
+    <button id="btn-pastel" class="pill-btn" type="button">OFF+BRAND Pastel</button>
+    <button id="btn-cursor-style" class="pill-btn" type="button" title="Cambiar color del mini círculo">Círculo: Carbón</button>
+  </div>
+
+  <script>
+    // ============================================================================
+    // 1. VERTEX SHADER (Hundimiento elástico profundo de la 1ª versión + Normales C2)
+    // ============================================================================
+    const vertexShader = `
+      uniform float uTime;
+      uniform float uSphereRadius;
+      uniform float uDentDepth;
+      uniform float uDentRadius;
+      uniform float uNoiseAmp;
+
+      // Punto principal de intersección del cursor y su fuerza suavizada
+      uniform vec3 uHitPos;
+      uniform float uHoverStrength;
+
+      // Estela viscoelástica de 6 puntos de la primera versión
+      #define TRAIL_COUNT 6
+      uniform vec3 uTrailPos[TRAIL_COUNT];
+      uniform float uTrailStrength[TRAIL_COUNT];
+
+      varying vec3 vNormal;
+      varying vec3 vViewPosition;
+      varying vec3 vLocalPos;
+      varying float vDentFactor;
+
+      // --- Ruido Simplex 3D (Ashima Arts) ---
+      vec4 permute(vec4 x){return mod(((x*34.0)+1.0)*x, 289.0);}
+      vec4 taylorInvSqrt(vec4 r){return 1.79284291400159 - 0.85373472095314 * r;}
+
+      float snoise(vec3 v){
+        const vec2 C = vec2(1.0/6.0, 1.0/3.0);
+        const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+
+        vec3 i  = floor(v + dot(v, C.yyy));
+        vec3 x0 = v - i + dot(i, C.xxx);
+
+        vec3 g = step(x0.yzx, x0.xyz);
+        vec3 l = 1.0 - g;
+        vec3 i1 = min(g.xyz, l.zxy);
+        vec3 i2 = max(g.xyz, l.zxy);
+
+        vec3 x1 = x0 - i1 + 1.0 * C.xxx;
+        vec3 x2 = x0 - i2 + 2.0 * C.xxx;
+        vec3 x3 = x0 - 1.0 + 3.0 * C.xxx;
+
+        i = mod(i, 289.0);
+        vec4 p = permute(permute(permute(
+                  i.z + vec4(0.0, i1.z, i2.z, 1.0))
+                + i.y + vec4(0.0, i1.y, i2.y, 1.0))
+                + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+
+        float n_ = 1.0/7.0;
+        vec3  ns = n_ * D.wyz - D.xzx;
+
+        vec4 j = p - 49.0 * floor(p * ns.z *ns.z);
+
+        vec4 x_ = floor(j * ns.z);
+        vec4 y_ = floor(j - 7.0 * x_);
+
+        vec4 x = x_ *ns.x + ns.yyyy;
+        vec4 y = y_ *ns.x + ns.yyyy;
+        vec4 h = 1.0 - abs(x) - abs(y);
+
+        vec4 b0 = vec4(x.xy, y.xy);
+        vec4 b1 = vec4(x.zw, y.zw);
+
+        vec4 s0 = floor(b0)*2.0 + 1.0;
+        vec4 s1 = floor(b1)*2.0 + 1.0;
+        vec4 sh = -step(h, vec4(0.0));
+
+        vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy;
+        vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww;
+
+        vec3 p0 = vec3(a0.xy,h.x);
+        vec3 p1 = vec3(a0.zw,h.y);
+        vec3 p2 = vec3(a1.xy,h.z);
+        vec3 p3 = vec3(a1.zw,h.w);
+
+        vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2, p2), dot(p3,p3)));
+        p0 *= norm.x;
+        p1 *= norm.y;
+        p2 *= norm.z;
+        p3 *= norm.w;
+
+        vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
+        m = m * m;
+        return 42.0 * dot(m*m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));
+      }
+
+      // Perfil Gaussiano profundo con reborde elástico (como en la primera versión)
+      // y núcleo redondeado C2 para evitar picos bruscos en el centro
+      float computeElasticDent(vec3 surfacePos, vec3 hitCenter, float strength, float radius) {
+        if (strength <= 0.0001) return 0.0;
+        float d = distance(surfacePos, hitCenter);
+        float r2 = max(radius * radius, 0.0001);
+        float normDist2 = (d * d) / r2;
+
+        // Núcleo suavizado + caída gaussiana profunda
+        float smoothCore = normDist2 / (1.0 + 0.18 * normDist2);
+        float depression = -exp(-smoothCore * 1.45);
+
+        // Anillo de compensación de volumen alrededor de la cavidad (efecto gel/silicona)
+        float rimBulge = 0.20 * normDist2 * exp(-normDist2 * 0.88);
+
+        return (depression + rimBulge) * strength;
+      }
+
+      float getDisplacement(vec3 p, out float outDentIntensity) {
+        vec3 n = normalize(p);
+
+        // 1. Deformación orgánica fluida de la 1ª versión
+        float n1 = snoise(n * 1.35 + vec3(uTime * 0.24, -uTime * 0.19, uTime * 0.15));
+        float n2 = snoise(n * 2.50 - vec3(uTime * 0.16, uTime * 0.22, -uTime * 0.18)) * 0.35;
+        float organic = (n1 + n2) * uNoiseAmp;
+
+        // 2. Hundimiento principal profundo bajo el cursor
+        float dent = computeElasticDent(p, uHitPos, uHoverStrength, uDentRadius) * uDentDepth;
+
+        // 3. Estela viscoelástica de 6 puntos al arrastrar el cursor
+        for (int i = 0; i < TRAIL_COUNT; i++) {
+          float falloff = 1.0 - float(i) / float(TRAIL_COUNT);
+          dent += computeElasticDent(p, uTrailPos[i], uTrailStrength[i], uDentRadius * (0.88 + 0.04 * float(i)))
+                  * (uDentDepth * 0.34 * falloff);
+        }
+
+        // Límite elástico suave para evitar auto-intersección
+        dent = clamp(dent, -uDentDepth * 1.55, uDentDepth * 0.38);
+
+        outDentIntensity = clamp(-dent / max(uDentDepth, 0.0001), 0.0, 1.2);
+        return organic + dent;
+      }
+
+      vec3 getDisplacedPos(vec3 origPos, out float dentIntensity) {
+        vec3 dir = normalize(origPos);
+        float disp = getDisplacement(origPos, dentIntensity);
+        return origPos + dir * disp;
+      }
+
+      void main() {
+        vLocalPos = normalize(position);
+
+        float dentIntensity = 0.0;
+        vec3 P0 = getDisplacedPos(position, dentIntensity);
+        vDentFactor = dentIntensity;
+
+        // Diferencias finitas CENTRADAS (+eps y -eps) para normales 100% libres de artefactos en el centro
+        vec3 N = normalize(position);
+        vec3 upVec = abs(N.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+        vec3 T = normalize(cross(upVec, N));
+        vec3 B = normalize(cross(N, T));
+
+        float eps = 0.028;
+        float dummy;
+
+        vec3 PT_plus  = getDisplacedPos(normalize(position + T * eps) * uSphereRadius, dummy);
+        vec3 PT_minus = getDisplacedPos(normalize(position - T * eps) * uSphereRadius, dummy);
+        vec3 PB_plus  = getDisplacedPos(normalize(position + B * eps) * uSphereRadius, dummy);
+        vec3 PB_minus = getDisplacedPos(normalize(position - B * eps) * uSphereRadius, dummy);
+
+        vec3 dPdT = PT_plus - PT_minus;
+        vec3 dPdB = PB_plus - PB_minus;
+
+        vec3 perturbedNormal = normalize(cross(dPdT, dPdB));
+        if (dot(perturbedNormal, N) < 0.0) {
+          perturbedNormal = -perturbedNormal;
+        }
+
+        vNormal = normalize(normalMatrix * perturbedNormal);
+
+        vec4 mvPosition = modelViewMatrix * vec4(P0, 1.0);
+        vViewPosition = -mvPosition.xyz;
+
+        gl_Position = projectionMatrix * mvPosition;
+      }
+    `;
+
+    // ============================================================================
+    // 2. FRAGMENT SHADER (Paleta Negro/Gris/Naranja + Modo Pastel OFF+BRAND)
+    // ============================================================================
+    const fragmentShader = `
+      uniform float uTime;
+      uniform float uThemeMix; // 0.0 = Negro/Gris/Naranja, 1.0 = OFF+BRAND Pastel
+      varying vec3 vNormal;
+      varying vec3 vViewPosition;
+      varying vec3 vLocalPos;
+      varying float vDentFactor;
+
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+      }
+
+      void main() {
+        vec3 normal = normalize(vNormal);
+        vec3 viewDir = normalize(vViewPosition);
+        vec3 p = normalize(vLocalPos);
+
+        // --- PALETA A: Negro Carbón, Grises Grafito/Acero y Naranja Eléctrico ---
+        vec3 carbonBlack    = vec3(0.035, 0.035, 0.043); // #09090b
+        vec3 darkGraphite   = vec3(0.125, 0.125, 0.145); // #202025
+        vec3 warmMidGray    = vec3(0.320, 0.320, 0.355); // #52525b
+        vec3 steelLightGray = vec3(0.580, 0.580, 0.620); // #94949e
+        vec3 burntOrange    = vec3(0.780, 0.220, 0.000); // #c73800
+        vec3 electricOrange = vec3(1.000, 0.353, 0.000); // #ff5a00
+        vec3 softAmberGlow  = vec3(1.000, 0.520, 0.180); // #ff852e
+
+        float maskTopRight   = smoothstep(-0.35, 0.85, p.x * 0.65 + p.y * 0.75);
+        float maskTopLeft    = smoothstep(-0.30, 0.85, -p.x * 0.70 + p.y * 0.55);
+        float maskBottom     = smoothstep(0.25, -0.85, p.y);
+        float maskCenterGlow = smoothstep(-0.60, 0.75, p.z);
+
+        vec3 darkColor = mix(darkGraphite, warmMidGray, maskCenterGlow * 0.65);
+        darkColor = mix(darkColor, steelLightGray, maskTopLeft * 0.55);
+        darkColor = mix(darkColor, burntOrange, maskTopRight * 0.82);
+
+        float hotSpotOrange = smoothstep(0.10, 0.90, p.x * 0.55 + p.y * 0.65 + p.z * 0.35);
+        darkColor = mix(darkColor, electricOrange, hotSpotOrange * 0.80);
+
+        float deepShadowZone = smoothstep(-0.15, 0.85, -p.x * 0.45 - p.y * 0.75);
+        darkColor = mix(darkColor, carbonBlack, deepShadowZone * 0.88);
+        darkColor = mix(darkColor, carbonBlack, maskBottom * 0.45);
+
+        // --- PALETA B: OFF+BRAND Original (Rosa coral, Ámbar, Crema, Salvia/Hielo) ---
+        vec3 coralPink   = vec3(0.965, 0.635, 0.663);
+        vec3 warmGold    = vec3(0.945, 0.682, 0.243);
+        vec3 softPeach   = vec3(0.953, 0.796, 0.714);
+        vec3 sageMint    = vec3(0.792, 0.835, 0.733);
+        vec3 icyBlue     = vec3(0.847, 0.894, 0.918);
+
+        vec3 pastelColor = mix(softPeach, coralPink, smoothstep(-0.2, 0.85, -p.x * 0.75 + p.y * 0.35));
+        pastelColor = mix(pastelColor, warmGold, smoothstep(-0.1, 0.85, p.x * 0.45 + p.y * 0.80));
+        pastelColor = mix(pastelColor, sageMint, smoothstep(-0.1, 0.85, p.x * 0.85 - p.y * 0.15) * 0.75);
+        pastelColor = mix(pastelColor, icyBlue, smoothstep(-0.1, 0.85, p.x * 0.35 - p.y * 0.80) * 0.85);
+
+        vec3 baseColor = mix(darkColor, pastelColor, uThemeMix);
+
+        // --- Iluminación Escultórica y Sombreado de la Cavidad ---
+        vec3 keyLightDir  = normalize(vec3(0.60, 0.75, 0.85));
+        vec3 fillLightDir = normalize(vec3(-0.75, 0.25, 0.55));
+
+        float diffKey  = max(dot(normal, keyLightDir), 0.0);
+        float diffFill = max(dot(normal, fillLightDir), 0.0);
+
+        float wrapKey  = diffKey * 0.5 + 0.5;
+        float wrapFill = diffFill * 0.5 + 0.5;
+
+        float sss = pow(clamp(dot(viewDir, -keyLightDir + normal * 0.45), 0.0, 1.0), 2.4) * 0.24;
+
+        vec3 halfKey = normalize(keyLightDir + viewDir);
+        float specKey = pow(max(dot(normal, halfKey), 0.0), 34.0) * 0.18;
+
+        vec3 halfFill = normalize(fillLightDir + viewDir);
+        float specFill = pow(max(dot(normal, halfFill), 0.0), 20.0) * 0.09;
+
+        float fresnel = pow(1.0 - max(dot(normal, viewDir), 0.0), 2.7);
+        vec3 fresnelDark   = mix(steelLightGray * 0.7, softAmberGlow, smoothstep(-0.4, 0.6, normal.x + normal.y * 0.5));
+        vec3 fresnelPastel = mix(icyBlue, vec3(1.0, 0.96, 0.92), 0.6);
+        vec3 fresnelColor  = mix(fresnelDark, fresnelPastel, uThemeMix);
+
+        // Sombreado profundo y cálido dentro del hundimiento elástico
+        float dentAO = 1.0 - (vDentFactor * 0.26);
+        vec3 dentAccent = mix(
+          mix(carbonBlack, electricOrange, 0.55),
+          vec3(0.92, 0.48, 0.42),
+          uThemeMix
+        );
+        vec3 shadedBase = mix(baseColor, dentAccent, clamp(vDentFactor * 0.42, 0.0, 0.65)) * dentAO;
+
+        vec3 finalColor = shadedBase * (0.72 + 0.25 * wrapKey + 0.10 * wrapFill);
+        finalColor += mix(electricOrange, coralPink, uThemeMix) * sss;
+        finalColor += mix(softAmberGlow, vec3(1.0), uThemeMix) * specKey + steelLightGray * specFill;
+        finalColor = mix(finalColor, fresnelColor, fresnel * 0.42);
+
+        // Grano sutil de estudio
+        float grain = (hash(gl_FragCoord.xy + fract(uTime)) - 0.5) * 0.016;
+        finalColor += grain;
+
+        gl_FragColor = vec4(finalColor, 1.0);
+      }
+    `;
+
+    // ============================================================================
+    // 3. INICIALIZACIÓN DE THREE.JS, RAYCASTER Y MINI CÍRCULO CUBRE-CENTRO
+    // ============================================================================
+    const container = document.getElementById('sphere-container');
+    const cursorEl = document.getElementById('sphere-cursor');
+    const TRAIL_COUNT = 6;
+    const SPHERE_RADIUS = 1.56;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(
+      38,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      100
+    );
+
+    function updateCameraDistance() {
+      const aspect = window.innerWidth / window.innerHeight;
+      camera.position.z = aspect < 0.8 ? 6.6 : aspect < 1.1 ? 5.6 : 5.0;
+    }
+    updateCameraDistance();
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    // Estado de física elástica e interacción
+    const state = {
+      isHovering: false,
+      targetHitPos: new THREE.Vector3(0, 0, SPHERE_RADIUS),
+      currentHitPos: new THREE.Vector3(0, 0, SPHERE_RADIUS),
+      targetStrength: 0.0,
+      currentStrength: 0.0,
+      trailPos: Array.from({ length: TRAIL_COUNT }, () => new THREE.Vector3(0, 0, SPHERE_RADIUS)),
+      trailStrength: new Array(TRAIL_COUNT).fill(0.0),
+      pointerX: 0,
+      pointerY: 0,
+      smoothPointerX: 0,
+      smoothPointerY: 0,
+      // Posición en pantalla (px) del cursor
+      mouseScreenX: window.innerWidth / 2,
+      mouseScreenY: window.innerHeight / 2,
+      cursorScreenX: window.innerWidth / 2,
+      cursorScreenY: window.innerHeight / 2,
+      targetThemeMix: 0.0
+    };
+
+    // Usamos IcosahedronGeometry de alta densidad (64 subdivisiones) para tener
+    // triángulos equiláteros uniformes en toda la esfera y cero pellizcos en los polos
+    const geometry = new THREE.IcosahedronGeometry(SPHERE_RADIUS, 64);
+
+    const uniforms = {
+      uTime: { value: 0 },
+      uSphereRadius: { value: SPHERE_RADIUS },
+      // Hundimiento elástico profundo de la 1ª versión (0.29) y radio de presión definido (0.54)
+      uDentDepth: { value: 0.29 },
+      uDentRadius: { value: 0.54 },
+      uNoiseAmp: { value: 0.032 },
+      uThemeMix: { value: 0.0 },
+      uHitPos: { value: state.currentHitPos.clone() },
+      uHoverStrength: { value: 0.0 },
+      uTrailPos: { value: state.trailPos.map(v => v.clone()) },
+      uTrailStrength: { value: [...state.trailStrength] }
+    };
+
+    const material = new THREE.ShaderMaterial({
+      vertexShader,
+      fragmentShader,
+      uniforms
+    });
+
+    const sphereMesh = new THREE.Mesh(geometry, material);
+    scene.add(sphereMesh);
+
+    // Esfera proxy para detección precisa del Raycaster
+    const proxySphere = new THREE.Mesh(
+      new THREE.SphereGeometry(SPHERE_RADIUS, 48, 48),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+    scene.add(proxySphere);
+
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2(-10, -10);
+    const projectedDentWorld = new THREE.Vector3();
+
+    function onPointerMove(e) {
+      state.mouseScreenX = e.clientX;
+      state.mouseScreenY = e.clientY;
+
+      pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+      state.pointerX = pointerNDC.x;
+      state.pointerY = pointerNDC.y;
+
+      proxySphere.rotation.copy(sphereMesh.rotation);
+      proxySphere.updateMatrixWorld();
+
+      raycaster.setFromCamera(pointerNDC, camera);
+      const intersects = raycaster.intersectObject(proxySphere);
+
+      if (intersects.length > 0) {
+        const localHit = sphereMesh.worldToLocal(intersects[0].point.clone());
+
+        if (!state.isHovering && state.currentStrength < 0.08) {
+          state.currentHitPos.copy(localHit);
+          state.cursorScreenX = e.clientX;
+          state.cursorScreenY = e.clientY;
+        }
+
+        state.targetHitPos.copy(localHit);
+        state.targetStrength = 1.0;
+
+        if (!state.isHovering) {
+          state.isHovering = true;
+          container.classList.add('is-hovering');
+          cursorEl.classList.add('active');
+        }
+      } else {
+        state.targetStrength = 0.0;
+        if (state.isHovering) {
+          state.isHovering = false;
+          container.classList.remove('is-hovering');
+          cursorEl.classList.remove('active');
+        }
+      }
+    }
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerleave', () => {
+      state.targetStrength = 0.0;
+      state.isHovering = false;
+      container.classList.remove('is-hovering');
+      cursorEl.classList.remove('active');
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      updateCameraDistance();
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Controles discretos de paleta y estilo del mini círculo
+    const btnDark = document.getElementById('btn-dark');
+    const btnPastel = document.getElementById('btn-pastel');
+    const btnCursorStyle = document.getElementById('btn-cursor-style');
+    let cursorMode = 0; // 0: Carbón con borde naranja, 1: Naranja sólido, 2: Blanco crema
+
+    btnDark.addEventListener('click', () => {
+      state.targetThemeMix = 0.0;
+      document.body.classList.remove('theme-pastel');
+      btnDark.classList.add('active');
+      btnPastel.classList.remove('active');
+    });
+
+    btnPastel.addEventListener('click', () => {
+      state.targetThemeMix = 1.0;
+      document.body.classList.add('theme-pastel');
+      btnPastel.classList.add('active');
+      btnDark.classList.remove('active');
+    });
+
+    btnCursorStyle.addEventListener('click', () => {
+      cursorMode = (cursorMode + 1) % 3;
+      const root = document.documentElement.style;
+      if (cursorMode === 0) {
+        root.setProperty('--cursor-bg', '#111115');
+        root.setProperty('--cursor-border', '#ff5a00');
+        root.setProperty('--cursor-dot', '#ff5a00');
+        btnCursorStyle.textContent = 'Círculo: Carbón';
+      } else if (cursorMode === 1) {
+        root.setProperty('--cursor-bg', '#ff5a00');
+        root.setProperty('--cursor-border', '#111115');
+        root.setProperty('--cursor-dot', '#111115');
+        btnCursorStyle.textContent = 'Círculo: Naranja';
+      } else {
+        root.setProperty('--cursor-bg', '#f4f4f6');
+        root.setProperty('--cursor-border', '#18181b');
+        root.setProperty('--cursor-dot', '#ff5a00');
+        btnCursorStyle.textContent = 'Círculo: Claro';
+      }
+    });
+
+    // ============================================================================
+    // 4. BUCLE DE ANIMACIÓN Y SINCRONIZACIÓN DEL MINI CÍRCULO CON EL HUNDIMIENTO
+    // ============================================================================
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const elapsed = clock.getElapsedTime();
+      uniforms.uTime.value = elapsed;
+
+      // Transición suave de paleta si se usa el botón
+      uniforms.uThemeMix.value += (state.targetThemeMix - uniforms.uThemeMix.value) * 0.08;
+
+      // Interpolación reactiva del centro del hundimiento 3D
+      state.currentHitPos.lerp(state.targetHitPos, 0.14).normalize().multiplyScalar(SPHERE_RADIUS);
+      state.currentStrength += (state.targetStrength - state.currentStrength) * 0.12;
+
+      uniforms.uHitPos.value.copy(state.currentHitPos);
+      uniforms.uHoverStrength.value = state.currentStrength;
+
+      // Estela viscoelástica de 6 puntos que sigue el hundimiento
+      for (let i = TRAIL_COUNT - 1; i > 0; i--) {
+        state.trailPos[i].lerp(state.trailPos[i - 1], 0.36).normalize().multiplyScalar(SPHERE_RADIUS);
+        state.trailStrength[i] += (state.trailStrength[i - 1] * 0.84 - state.trailStrength[i]) * 0.28;
+      }
+      state.trailPos[0].copy(state.currentHitPos);
+      state.trailStrength[0] = state.currentStrength * 0.88;
+
+      for (let i = 0; i < TRAIL_COUNT; i++) {
+        uniforms.uTrailPos.value[i].copy(state.trailPos[i]);
+        uniforms.uTrailStrength.value[i] = state.trailStrength[i];
+      }
+
+      // Rotación orgánica y respuesta al cursor
+      state.smoothPointerX += (state.pointerX - state.smoothPointerX) * 0.06;
+      state.smoothPointerY += (state.pointerY - state.smoothPointerY) * 0.06;
+
+      sphereMesh.rotation.y = state.smoothPointerX * 0.18 + Math.sin(elapsed * 0.35) * 0.05;
+      sphereMesh.rotation.x = -state.smoothPointerY * 0.15 + Math.cos(elapsed * 0.28) * 0.04;
+      sphereMesh.updateMatrixWorld();
+
+      // Proyectamos el punto exacto donde se hunde la esfera en 3D a coordenadas 2D de pantalla
+      // para que el mini círculo tape siempre el vórtice central del hundimiento
+      projectedDentWorld.copy(state.currentHitPos).applyMatrix4(sphereMesh.matrixWorld);
+      projectedDentWorld.project(camera);
+
+      const dentScreenX = (projectedDentWorld.x * 0.5 + 0.5) * window.innerWidth;
+      const dentScreenY = (-projectedDentWorld.y * 0.5 + 0.5) * window.innerHeight;
+
+      // Posicionamos el mini círculo sobre el centro del hundimiento
+      state.cursorScreenX += (dentScreenX - state.cursorScreenX) * 0.45;
+      state.cursorScreenY += (dentScreenY - state.cursorScreenY) * 0.45;
+
+      const cursorScale = state.isHovering ? 1 : 0;
+      cursorEl.style.transform = `translate3d(${state.cursorScreenX.toFixed(1)}px, ${state.cursorScreenY.toFixed(1)}px, 0) translate(-50%, -50%) scale(${cursorScale})`;
+
+      renderer.render(scene, camera);
+    }
+
+    window.onload = animate;
+  </script>
+</body>
+</html>

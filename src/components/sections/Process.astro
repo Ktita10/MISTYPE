@@ -1,0 +1,91 @@
+---
+import ProcessCard from '@/components/ui/ProcessCard.astro';
+import { PROCESS_STEPS } from '@/data/site';
+---
+
+<section id="proceso" aria-labelledby="process-heading" class="relative overflow-hidden">
+  <!-- Part 1: 1080px reference section — deep parabolic black arch over lime (#e3f480) -->
+  <div class="relative flex min-h-[780px] flex-col justify-between bg-bg-accent pb-24 text-text-primary md:min-h-[980px] md:pb-36 lg:min-h-[1080px]">
+    <div class="relative w-full overflow-hidden">
+      <svg
+        viewBox="0 0 1480 460"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        class="block h-[250px] w-full md:h-[420px] lg:h-[460px]"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path d="M0 0H1480V24Q740 840 0 24V0Z" fill="var(--color-black)" />
+      </svg>
+
+      <div class="absolute inset-x-0 top-0 flex h-[78%] items-center justify-center px-6">
+        <h2
+          id="process-heading"
+          data-reveal
+          class="text-center font-heading text-[clamp(2.25rem,5.4vw,5rem)] leading-[1.12] text-text-inverse"
+        >
+          From idea to <br />
+          <span class="text-brand-lime">reality</span>
+        </h2>
+      </div>
+    </div>
+
+    <div class="mx-auto my-auto w-full max-w-[1180px] px-6 pt-10 text-center md:px-12 md:pt-14">
+      <p
+        data-reveal
+        class="font-body text-lg leading-[1.42] font-normal text-text-primary md:text-[clamp(1.45rem,2.15vw,2rem)]"
+      >
+        Transformamos conceptos en experiencias digitales mediante estrategia,
+        diseño y desarrollo, acompañando cada proyecto desde la primera
+        conversación hasta su lanzamiento final.
+      </p>
+    </div>
+  </div>
+
+  <!-- Part 2: White canvas with 3D perspective trapezoid monoliths flanking the 01 card -->
+  <div class="relative flex min-h-[840px] items-center bg-bg-light py-20 text-text-primary md:min-h-[1180px] md:py-28">
+    <div class="relative mx-auto flex w-full max-w-[1720px] items-center justify-center gap-8 px-4 md:gap-12 lg:gap-16">
+      <!-- Left 3D perspective trapezoid matching Figma Vector 2015:31 (538.5 x 1292) -->
+      <svg
+        viewBox="0 0 540 1292"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+        class="hidden h-[1080px] w-[260px] shrink-0 -ml-28 lg:block xl:-ml-36 xl:h-[1220px] xl:w-[420px]"
+        preserveAspectRatio="none"
+      >
+        <path
+          d="M0 20C0 7.2 11.8 -2.1 24.3 0.6L524.3 108.6C533.5 110.6 540 118.7 540 128.1V1163.9C540 1173.3 533.5 1181.4 524.3 1183.4L24.3 1291.4C11.8 1294.1 0 1284.8 0 1272V20Z"
+          fill="var(--color-black)"
+        />
+      </svg>
+
+      <div data-reveal class="w-full max-w-[785px] shrink-0">
+        {
+          PROCESS_STEPS.map((step) => (
+            <ProcessCard
+              number={step.number}
+              title={step.title}
+              description={step.description}
+            />
+          ))
+        }
+      </div>
+
+      <!-- Right 3D perspective trapezoid matching Figma Vector 2015:26 (538.5 x 1292) -->
+      <svg
+        viewBox="0 0 540 1292"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+        class="hidden h-[1080px] w-[260px] shrink-0 -mr-28 lg:block xl:-mr-36 xl:h-[1220px] xl:w-[420px]"
+        preserveAspectRatio="none"
+      >
+        <path
+          d="M540 20C540 7.2 528.2 -2.1 515.7 0.6L15.7 108.6C6.5 110.6 0 118.7 0 128.1V1163.9C0 1173.3 6.5 1181.4 15.7 1183.4L515.7 1291.4C528.2 1294.1 540 1284.8 540 1272V20Z"
+          fill="var(--color-black)"
+        />
+      </svg>
+    </div>
+  </div>
+</section>

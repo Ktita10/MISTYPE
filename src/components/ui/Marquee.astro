@@ -1,0 +1,50 @@
+---
+interface Props {
+  text: string;
+  direction?: 'left' | 'right';
+  startTone?: 'light' | 'dark';
+  repeatPairs?: number;
+}
+
+const {
+  text,
+  direction = 'left',
+  startTone = 'light',
+  repeatPairs = 4,
+} = Astro.props;
+
+// Each pair has 2 items (light + dark or dark + light) so every loop seam alternates seamlessly
+const sequence = Array.from({ length: repeatPairs * 2 }, (_, idx) => {
+  const isEven = idx % 2 === 0;
+  if (startTone === 'light') {
+    return isEven ? 'light' : 'dark';
+  }
+  return isEven ? 'dark' : 'light';
+});
+
+const trackClass =
+  direction === 'left' ? 'marquee-track-left' : 'marquee-track-right';
+---
+
+<div class="w-full overflow-hidden select-none" aria-hidden="true">
+  <div class:list={['flex w-max items-center whitespace-nowrap will-change-transform', trackClass]}>
+    {
+      [0, 1].map(() => (
+        <div class="flex shrink-0 items-center gap-8 pr-8 md:gap-12 md:pr-12">
+          {sequence.map((itemTone) => (
+            <span
+              class:list={[
+                'font-brand text-[clamp(3.25rem,7.2vw,6.4rem)] leading-[1.12] tracking-tight',
+                itemTone === 'dark'
+                  ? 'text-text-charcoal'
+                  : 'text-brand-white [-webkit-text-stroke:1.5px_var(--color-charcoal)]',
+              ]}
+            >
+              {text}
+            </span>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+</div>
